@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSSD Workflow Processes - CSSD System</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+</head>
+<body>
+
+    <!-- TOP NAVIGATION BAR -->
+    <header class="top-header">
+        <div class="header-left">
+            <span class="dept-logo">CSSD</span>
+            <h1 data-i18n="app_title">CSSD Sterile Management System</h1>
+        </div>
+        <div class="header-right">
+            <select id="lang-switcher" onchange="setLanguage(this.value)" aria-label="Language Switcher">
+                <option value="en">English</option>
+                <option value="ta">தமிழ் (Tamil)</option>
+                <option value="hi">हिन्दी (Hindi)</option>
+            </select>
+            <div id="header-auth-area"></div>
+        </div>
+    </header>
+
+    <!-- MAIN MODULE NAVIGATION -->
+    <nav class="main-nav">
+        <a href="index.html" data-i18n="nav_home">Home (CSSD Info)</a>
+        <a href="instruments.html" data-i18n="nav_instruments">Instruments</a>
+        <a href="processes.html" class="active" data-i18n="nav_processes">Processes</a>
+        <a href="sterilization.html" data-i18n="nav_sterilization">Sterilization (Zone II)</a>
+        <a href="store-issue.html" data-i18n="nav_store">Sterile Store &amp; Issue</a>
+        <a href="staff-reports.html" data-i18n="nav_staff">Staff &amp; Reports</a>
+        <a href="admin.html" class="admin-only" style="display:none;" data-i18n="nav_admin">Admin Panel</a>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <main class="container">
+
+        <!-- STAGE SELECTOR & LIVE SEARCH -->
+        <section class="card">
+            <div class="section-header-row">
+                <div>
+                    <h2 data-i18n="title_processes">Reprocessing Workflow (Stages 1 to 5)</h2>
+                    <p class="subtitle">Select a stage below, scan the instrument barcode (USB or Camera), and log completion. Data flows directly into Zone II Sterilization.</p>
+                </div>
+                <div class="search-wrapper">
+                    <input type="text" id="proc-live-search" class="search-input" placeholder="Search batches or instruments..." autocomplete="off">
+                    <div id="proc-search-dropdown" class="search-dropdown hidden"></div>
+                </div>
+            </div>
+
+            <!-- 5 INTERCONNECTED STAGE TABS -->
+            <div class="tab-bar">
+                <button class="tab-btn active" onclick="selectProcessStage('Intake', this)">1. Intake</button>
+                <button class="tab-btn" onclick="selectProcessStage('Decontamination', this)">2. Decontamination</button>
+                <button class="tab-btn" onclick="selectProcessStage('Cleaning', this)">3. Cleaning</button>
+                <button class="tab-btn" onclick="selectProcessStage('Inspection', this)">4. Inspection</button>
+                <button class="tab-btn" onclick="selectProcessStage('Packing', this)">5. Packing</button>
+            </div>
+
+            <!-- DYNAMIC DETAILED STAGE DESCRIPTION BOX -->
+            <div id="stage-description-box" class="stage-info-banner">
+                <h3 id="stage-title">Stage 1: Intake (Soiled Receiving — Zone I)</h3>
+                <p id="stage-desc">
+                    Receive soiled surgical instruments and sets from Operating Theatres (OT) and clinical wards. Verify item counts against tray manifests, check for sharps/biohazard containment, and assign a batch number before entry into the decontamination area.
+                </p>
+            </div>
+        </section>
+
+        <!-- SCAN & RECORD STAGE FORM -->
+        <section class="card">
+            <h3>Scan Instrument for <span id="form-stage-label">Intake</span></h3>
+
+            <form id="process-form" class="grid-form">
+                <input type="hidden" id="selected-stage" value="Intake">
+
+                <div class="form-group">
+                    <label for="proc-barcode" data-i18n="scan_barcode">Scan or Type Instrument Barcode *</label>
+                    <div class="input-with-btn">
+                        <input type="text" id="proc-barcode" required placeholder="Scan barcode with USB gun or type + Enter" autofocus autocomplete="off">
+                        <button type="button" class="btn-secondary" onclick="toggleProcessCamera()" data-i18n="start_camera">Scan with Camera</button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="proc-batch">Batch Number *</label>
+                    <input type="text" id="proc-batch" required placeholder="Auto-generated or scan batch">
+                </div>
+
+                <div class="form-group" id="machine-field-group" style="display:none;">
+                    <label for="proc-machine">Washer / Ultrasonic Machine (Optional)</label>
+                    <select id="proc-machine">
+                        <option value="">-- Manual / Select Machine --</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="proc-notes">Stage Checklist / Notes</label>
+                    <input type="text" id="proc-notes" placeholder="e.g. Enzymatic soak 10m, box-lock checked, pouch sealed">
+                </div>
+
+                <div class="form-group form-actions">
+                    <button type="submit" class="btn-primary">Log Stage Completion</button>
+                </div>
+            </form>
+
+            <!-- Reusable Inline Camera Container -->
+            <div id="proc-camera-container" class="scanner-camera-box hidden">
+                <div id="proc-qr-reader" style="width: 100%; max-width: 380px;"></div>
+                <button type="button" class="btn-danger" onclick="stopProcessCamera()" data-i18n="stop_camera">Stop Camera</button>
+            </div>
+
+            <div id="proc-feedback" class="feedback-banner hidden"></div>
+        </section>
+
+        <!-- LIVE QUEUE / RECENT LOGS FOR CURRENT STAGE -->
+        <section class="card">
+            <div class="section-header-row">
+                <h3>Recent Activity — <span id="table-stage-label">Intake</span></h3>
+                <button type="button" class="btn-secondary" onclick="loadStageLogs()">Refresh</button>
+            </div>
+
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Batch #</th>
+                            <th>Barcode</th>
+                            <th>Stage</th>
+                            <th>Machine / Notes</th>
+                            <th>Performed By</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="process-logs-body">
+                        <tr><td colspan="7">Loading stage logs...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- SCRIPTS -->
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/i18n.js"></script>
+    <script src="js/search.js"></script>
+    <script src="js/scanner.js"></script>
+    <script src="js/processes.js"></script>
+</body>
+</html>

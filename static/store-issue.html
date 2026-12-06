@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sterile Store &amp; Issue - CSSD System</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+</head>
+<body>
+
+    <!-- TOP NAVIGATION BAR -->
+    <header class="top-header">
+        <div class="header-left">
+            <span class="dept-logo">CSSD</span>
+            <h1 data-i18n="app_title">CSSD Sterile Management System</h1>
+        </div>
+        <div class="header-right">
+            <select id="lang-switcher" onchange="setLanguage(this.value)" aria-label="Language Switcher">
+                <option value="en">English</option>
+                <option value="ta">தமிழ் (Tamil)</option>
+                <option value="hi">हिन्दी (Hindi)</option>
+            </select>
+            <div id="header-auth-area"></div>
+        </div>
+    </header>
+
+    <!-- MAIN MODULE NAVIGATION -->
+    <nav class="main-nav">
+        <a href="index.html" data-i18n="nav_home">Home (CSSD Info)</a>
+        <a href="instruments.html" data-i18n="nav_instruments">Instruments</a>
+        <a href="processes.html" data-i18n="nav_processes">Processes</a>
+        <a href="sterilization.html" data-i18n="nav_sterilization">Sterilization (Zone II)</a>
+        <a href="store-issue.html" class="active" data-i18n="nav_store">Sterile Store &amp; Issue</a>
+        <a href="staff-reports.html" data-i18n="nav_staff">Staff &amp; Reports</a>
+        <a href="admin.html" class="admin-only" style="display:none;" data-i18n="nav_admin">Admin Panel</a>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <main class="container">
+
+        <!-- STAGE 7 & 8 OVERVIEW + LIVE SEARCH -->
+        <section class="card">
+            <div class="section-header-row">
+                <div>
+                    <h2 data-i18n="title_store">Stages 7 &amp; 8: Sterile Store &amp; Issue / Delivery</h2>
+                    <p class="subtitle">
+                        Items completed in Zone II Sterilization appear here automatically. Scan an instrument barcode and select the receiving Operating Theatre or department to log sterile issue.
+                    </p>
+                </div>
+                <div class="search-wrapper">
+                    <input type="text" id="store-live-search" class="search-input" placeholder="Search sterile stock, batches, departments..." autocomplete="off">
+                    <div id="store-search-dropdown" class="search-dropdown hidden"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ISSUE / DELIVERY DISPATCH FORM -->
+        <section class="card">
+            <h3>Stage 8: Issue / Deliver Sterile Pack to Department</h3>
+
+            <form id="issue-form" class="grid-form">
+                <div class="form-group">
+                    <label for="issue-barcode" data-i18n="scan_barcode">Scan or Type Sterile Instrument Barcode *</label>
+                    <div class="input-with-btn">
+                        <input type="text" id="issue-barcode" required placeholder="Scan sterile item with USB gun or type" autofocus autocomplete="off">
+                        <button type="button" class="btn-secondary" onclick="toggleStoreCamera()" data-i18n="start_camera">Scan with Camera</button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="issue-dept">Deliver To Department / OT *</label>
+                    <select id="issue-dept" required>
+                        <option value="">-- Select Receiving Department --</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="issue-receiver">Received By (OT Nurse / Staff Name)</label>
+                    <input type="text" id="issue-receiver" placeholder="e.g. Nurse Anitha (OT-2)">
+                </div>
+
+                <div class="form-group form-actions">
+                    <button type="submit" class="btn-primary">Confirm Sterile Issue</button>
+                </div>
+            </form>
+
+            <!-- Reusable Inline Camera Container -->
+            <div id="store-camera-container" class="scanner-camera-box hidden">
+                <div id="store-qr-reader" style="width: 100%; max-width: 380px;"></div>
+                <button type="button" class="btn-danger" onclick="stopStoreCamera()" data-i18n="stop_camera">Stop Camera</button>
+            </div>
+
+            <div id="store-feedback" class="feedback-banner hidden"></div>
+        </section>
+
+        <!-- STAGE 7: AVAILABLE STERILE STORE INVENTORY -->
+        <section class="card">
+            <div class="section-header-row">
+                <div>
+                    <h3>Stage 7: Available Sterile Store Stock (Ready for Issue)</h3>
+                    <p class="subtitle">Verified sterile instruments ready for FIFO dispatch.</p>
+                </div>
+                <button type="button" class="btn-secondary" onclick="loadStoreAndIssueData()">Refresh Stock</button>
+            </div>
+
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Barcode</th>
+                            <th>Instrument Name</th>
+                            <th>Type</th>
+                            <th>Lifespan (Used / Max)</th>
+                            <th>Stage</th>
+                            <th>Quick Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="sterile-stock-body">
+                        <tr><td colspan="6">Loading sterile inventory...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- RECENT ISSUE / DELIVERY HISTORY -->
+        <section class="card">
+            <h3>Recent Sterile Issue &amp; Delivery Log</h3>
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Issued At</th>
+                            <th>Batch #</th>
+                            <th>Instrument Barcode</th>
+                            <th>Issued To Department</th>
+                            <th>Issued By</th>
+                            <th>Notes / Receiver</th>
+                        </tr>
+                    </thead>
+                    <tbody id="issue-history-body">
+                        <tr><td colspan="6">Loading issue history...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- SCRIPTS -->
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/i18n.js"></script>
+    <script src="js/search.js"></script>
+    <script src="js/scanner.js"></script>
+    <script src="js/store-issue.js"></script>
+</body>
+</html>

@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - CSSD System</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+</head>
+<body>
+
+    <!-- TOP NAVIGATION BAR -->
+    <header class="top-header">
+        <div class="header-left">
+            <span class="dept-logo">CSSD</span>
+            <h1 data-i18n="app_title">CSSD Sterile Management System</h1>
+        </div>
+        <div class="header-right">
+            <select id="lang-switcher" onchange="setLanguage(this.value)" aria-label="Language Switcher">
+                <option value="en">English</option>
+                <option value="ta">தமிழ் (Tamil)</option>
+                <option value="hi">हिन्दी (Hindi)</option>
+            </select>
+            <div id="header-auth-area"></div>
+        </div>
+    </header>
+
+    <!-- MAIN MODULE NAVIGATION -->
+    <nav class="main-nav">
+        <a href="index.html" data-i18n="nav_home">Home (CSSD Info)</a>
+        <a href="instruments.html" data-i18n="nav_instruments">Instruments</a>
+        <a href="processes.html" data-i18n="nav_processes">Processes</a>
+        <a href="sterilization.html" data-i18n="nav_sterilization">Sterilization (Zone II)</a>
+        <a href="store-issue.html" data-i18n="nav_store">Sterile Store &amp; Issue</a>
+        <a href="staff-reports.html" data-i18n="nav_staff">Staff &amp; Reports</a>
+        <a href="admin.html" class="active admin-only" data-i18n="nav_admin">Admin Panel</a>
+    </nav>
+
+    <!-- MAIN ADMIN CONTENT -->
+    <main class="container">
+        <section class="card">
+            <div class="section-header-row">
+                <div>
+                    <h2 data-i18n="title_admin">Admin Control Center</h2>
+                    <p class="subtitle">Manage users, roles, sterilizer machines, departments, instrument types, surgical sets, and audit logs.</p>
+                </div>
+                <!-- Global Live Search Box for Admin -->
+                <div class="search-wrapper">
+                    <input type="text" id="admin-global-search" class="search-input" placeholder="Search staff, machines, instruments..." autocomplete="off">
+                    <div id="admin-search-dropdown" class="search-dropdown hidden"></div>
+                </div>
+            </div>
+
+            <!-- ADMIN SUB-NAVIGATION TABS -->
+            <div class="tab-bar">
+                <button class="tab-btn active" onclick="switchAdminTab('tab-users', this)">1. Staff &amp; Roles</button>
+                <button class="tab-btn" onclick="switchAdminTab('tab-machines', this)">2. Machines &amp; Barcodes</button>
+                <button class="tab-btn" onclick="switchAdminTab('tab-departments', this)">3. Departments</button>
+                <button class="tab-btn" onclick="switchAdminTab('tab-types', this)">4. Instrument Types</button>
+                <button class="tab-btn" onclick="switchAdminTab('tab-sets', this)">5. Surgical Sets</button>
+                <button class="tab-btn" onclick="switchAdminTab('tab-audit', this)">6. Audit Log</button>
+            </div>
+        </section>
+
+        <!-- TAB 1: STAFF & ROLES -->
+        <section id="tab-users" class="card admin-tab-panel">
+            <h3>Manage Staff &amp; Access Roles</h3>
+            <p class="subtitle">Create staff logins, set roles and RFID tags. Leave password blank when editing to keep the current one.</p>
+            <form id="user-form" class="grid-form">
+                <div class="form-group">
+                    <label for="user-uid">User ID (leave blank to auto-generate)</label>
+                    <input type="text" id="user-uid" placeholder="auto">
+                </div>
+                <div class="form-group">
+                    <label for="user-name">Full Name</label>
+                    <input type="text" id="user-name" required placeholder="e.g. Priya Sharma">
+                </div>
+                <div class="form-group">
+                    <label for="user-email">Email</label>
+                    <input type="email" id="user-email" required placeholder="priya@hospital.org">
+                </div>
+                <div class="form-group">
+                    <label for="user-role">Role</label>
+                    <select id="user-role" required>
+                        <option value="staff">Staff (Add &amp; View Only)</option>
+                        <option value="admin">Admin (Full Edit &amp; Delete)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="user-rfid">RFID Tag ID (Optional)</label>
+                    <input type="text" id="user-rfid" placeholder="Scan or enter RFID">
+                </div>
+                <div class="form-group">
+                    <label for="user-password">Password (min 6 chars)</label>
+                    <input type="password" id="user-password" autocomplete="new-password" placeholder="New password">
+                </div>
+                <div class="form-group form-actions">
+                    <button type="submit" class="btn-primary">Save Staff Profile</button>
+                </div>
+            </form>
+
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Full Name</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>RFID Tag</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="users-table-body">
+                        <tr><td colspan="6">Loading staff profiles...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- TAB 2: MACHINES & MACHINE BARCODES -->
+        <section id="tab-machines" class="card admin-tab-panel hidden">
+            <h3>Manage Sterilizers &amp; Washer Machines</h3>
+            <p class="subtitle">Assign a unique barcode to each machine for fast scanning in Zone II Sterilization.</p>
+            <form id="machine-form" class="grid-form">
+                <input type="hidden" id="machine-edit-id">
+                <div class="form-group">
+                    <label for="machine-barcode">Machine Barcode</label>
+                    <div class="input-with-btn">
+                        <input type="text" id="machine-barcode" required placeholder="Scan or type machine barcode">
+                        <button type="button" class="btn-secondary" onclick="openScannerForInput('machine-barcode')">Camera</button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="machine-name">Machine Name</label>
+                    <input type="text" id="machine-name" required placeholder="e.g. Autoclave Unit 01">
+                </div>
+                <div class="form-group">
+                    <label for="machine-type">Machine Type</label>
+                    <select id="machine-type" required>
+                        <option value="Steam Autoclave">Steam Autoclave</option>
+                        <option value="ETO / Plasma Sterilizer">ETO / Plasma Sterilizer</option>
+                        <option value="Washer-Disinfector">Washer-Disinfector</option>
+                        <option value="Ultrasonic Cleaner">Ultrasonic Cleaner</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="machine-cycle">Default Cycle Name</label>
+                    <input type="text" id="machine-cycle" value="Standard 134°C" required>
+                </div>
+                <div class="form-group">
+                    <label for="machine-temp">Default Temp</label>
+                    <input type="text" id="machine-temp" value="134°C" required>
+                </div>
+                <div class="form-group">
+                    <label for="machine-duration">Default Duration (Mins)</label>
+                    <input type="number" id="machine-duration" value="45" min="1" required>
+                </div>
+                <div class="form-group form-actions">
+                    <button type="submit" class="btn-primary">Save Machine</button>
+                    <button type="button" class="btn-secondary" onclick="resetMachineForm()">Clear</button>
+                </div>
+            </form>
+
+            <!-- Reusable Inline Camera Container when scanning machine barcode -->
+            <div id="admin-camera-box" class="scanner-camera-box hidden">
+                <div id="admin-qr-reader" style="width: 100%; max-width: 360px;"></div>
+                <button type="button" class="btn-danger" onclick="stopActiveScanner()">Stop Camera</button>
+            </div>
+
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Barcode</th>
+                            <th>Machine Name</th>
+                            <th>Type</th>
+                            <th>Default Cycle</th>
+                            <th>Temp / Mins</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="machines-table-body">
+                        <tr><td colspan="7">Loading machines...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- TAB 3: DEPARTMENTS -->
+        <section id="tab-departments" class="card admin-tab-panel hidden">
+            <h3>Manage Hospital Departments / Wards</h3>
+            <form id="dept-form" class="grid-form">
+                <input type="hidden" id="dept-edit-id">
+                <div class="form-group">
+                    <label for="dept-name">Department Name</label>
+                    <input type="text" id="dept-name" required placeholder="e.g. Cardiac OT">
+                </div>
+                <div class="form-group">
+                    <label for="dept-location">Floor / Wing Location</label>
+                    <input type="text" id="dept-location" placeholder="e.g. Floor 4, North Wing">
+                </div>
+                <div class="form-group form-actions">
+                    <button type="submit" class="btn-primary">Save Department</button>
+                </div>
+            </form>
+
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Department Name</th>
+                            <th>Location</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="departments-table-body">
+                        <tr><td colspan="3">Loading departments...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- TAB 4: INSTRUMENT TYPES -->
+        <section id="tab-types" class="card admin-tab-panel hidden">
+            <h3>Manage Instrument Types &amp; Default Lifespans</h3>
+            <form id="type-form" class="grid-form">
+                <input type="hidden" id="type-edit-id">
+                <div class="form-group">
+                    <label for="type-name">Instrument Type Name</label>
+                    <input type="text" id="type-name" required placeholder="e.g. Needle Holder">
+                </div>
+                <div class="form-group">
+                    <label for="type-lifespan">Default Max Lifespan (Cycles)</label>
+                    <input type="number" id="type-lifespan" value="100" min="1" required>
+                </div>
+                <div class="form-group">
+                    <label for="type-desc">Description</label>
+                    <input type="text" id="type-desc" placeholder="Brief specification">
+                </div>
+                <div class="form-group form-actions">
+                    <button type="submit" class="btn-primary">Save Type</button>
+                </div>
+            </form>
+
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Type Name</th>
+                            <th>Default Lifespan</th>
+                            <th>Description</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="types-table-body">
+                        <tr><td colspan="4">Loading instrument types...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- TAB 5: SURGICAL SETS -->
+        <section id="tab-sets" class="card admin-tab-panel hidden">
+            <h3>Manage Surgical Sets</h3>
+            <form id="set-form" class="grid-form">
+                <input type="hidden" id="set-edit-id">
+                <div class="form-group">
+                    <label for="set-code">Set Code / Barcode</label>
+                    <input type="text" id="set-code" required placeholder="e.g. SET-GEN-01">
+                </div>
+                <div class="form-group">
+                    <label for="set-name">Set Name</label>
+                    <input type="text" id="set-name" required placeholder="e.g. Major Laparotomy Set">
+                </div>
+                <div class="form-group">
+                    <label for="set-dept">Assigned Department</label>
+                    <select id="set-dept">
+                        <option value="">-- Select Department --</option>
+                    </select>
+                </div>
+                <div class="form-group form-actions">
+                    <button type="submit" class="btn-primary">Save Set</button>
+                </div>
+            </form>
+
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Set Code</th>
+                            <th>Set Name</th>
+                            <th>Department</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="sets-table-body">
+                        <tr><td colspan="4">Loading surgical sets...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- TAB 6: AUDIT LOG (ADMIN PRIVATE) -->
+        <section id="tab-audit" class="card admin-tab-panel hidden">
+            <div class="section-header-row">
+                <div>
+                    <h3>System Audit Log (Admin Private)</h3>
+                    <p class="subtitle">Chronological record of every login, scan, stage transition, edit, and deletion.</p>
+                </div>
+                <button type="button" class="btn-secondary" onclick="loadAuditLogs()">Refresh Logs</button>
+            </div>
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Timestamp</th>
+                            <th>Staff / Admin</th>
+                            <th>Action</th>
+                            <th>Module / Table</th>
+                            <th>Record ID</th>
+                            <th>Details</th>
+                        </tr>
+                    </thead>
+                    <tbody id="audit-table-body">
+                        <tr><td colspan="6">Loading audit logs...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- SCRIPTS -->
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/i18n.js"></script>
+    <script src="js/search.js"></script>
+    <script src="js/scanner.js"></script>
+    <script src="js/admin.js"></script>
+</body>
+</html>

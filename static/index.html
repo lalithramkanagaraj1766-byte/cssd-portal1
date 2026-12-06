@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSSD Sterile Management System — Home</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <header class="top-header">
+        <div class="header-left">
+            <span class="dept-logo">CSSD</span>
+            <h1 data-i18n="app_title">CSSD Sterile Management System</h1>
+        </div>
+        <div class="header-right">
+            <select id="lang-switcher" onchange="setLanguage(this.value)">
+                <option value="en">English</option>
+                <option value="ta">தமிழ் (Tamil)</option>
+                <option value="hi">हिन्दी (Hindi)</option>
+            </select>
+            <div id="header-auth-area">
+                <button type="button" class="btn-primary" onclick="openLoginModal()">Login</button>
+            </div>
+        </div>
+    </header>
+
+    <nav class="main-nav">
+        <a href="index.html" class="active" data-i18n="nav_home">Home (CSSD Info)</a>
+        <a href="instruments.html" data-i18n="nav_instruments">Instruments</a>
+        <a href="processes.html" data-i18n="nav_processes">Processes</a>
+        <a href="sterilization.html" data-i18n="nav_sterilization">Sterilization (Zone II)</a>
+        <a href="store-issue.html" data-i18n="nav_store">Sterile Store & Issue</a>
+        <a href="staff-reports.html" data-i18n="nav_staff">Staff & Reports</a>
+        <a href="admin.html" class="admin-only" style="display:none;" data-i18n="nav_admin">Admin Panel</a>
+    </nav>
+
+    <main class="container">
+        <section class="card">
+            <h2 data-i18n="title_home">Central Sterile Services Department (CSSD)</h2>
+            <p class="subtitle">
+                The Central Sterile Services Department (CSSD) is the specialized infection-control hub of the hospital responsible for receiving, decontaminating, cleaning, inspecting, packaging, sterilizing, storing, and distributing reusable medical and surgical instruments to Operating Theatres (OT), Emergency/Trauma units, and clinical wards.
+            </p>
+
+            <h3>Unidirectional Infection Control Workflow (8 Stages)</h3>
+            <p class="subtitle">To eliminate cross-contamination, all instruments move strictly one way from soiled zones to sterile zones:</p>
+
+            <div class="info-grid">
+                <div class="info-box zone-dirty">
+                    <span class="zone-tag">Zone I — Soiled / Dirty</span>
+                    <h4>1. Intake & Point-of-Use Receiving</h4>
+                    <p>Soiled instruments arriving from Operating Theatres and wards are scanned in, counted against set lists, and segregated by material sensitivity.</p>
+                </div>
+                <div class="info-box zone-dirty">
+                    <span class="zone-tag">Zone I — Soiled / Dirty</span>
+                    <h4>2. Decontamination</h4>
+                    <p>Manual enzymatic pre-soaking and gross soil removal in negative-pressure rooms using full PPE to reduce bioburden safely.</p>
+                </div>
+                <div class="info-box zone-dirty">
+                    <span class="zone-tag">Zone I — Soiled / Dirty</span>
+                    <h4>3. Mechanical Cleaning & Disinfection</h4>
+                    <p>Automated ultrasonic cleaners and thermal Washer-Disinfectors validate wash temperatures and chemical dosing before pass-through transfer.</p>
+                </div>
+                <div class="info-box zone-clean">
+                    <span class="zone-tag">Zone II — Clean Assembly</span>
+                    <h4>4. Inspection & Functionality Check</h4>
+                    <p>Magnified visual inspection for cleanliness, box-lock integrity, sharpness, lubrication, and remaining instrument cycle lifespan.</p>
+                </div>
+                <div class="info-box zone-clean">
+                    <span class="zone-tag">Zone II — Clean Assembly</span>
+                    <h4>5. Packing & Labelling</h4>
+                    <p>Instruments are assembled into sets, wrapped in medical-grade sterilization wraps or pouches, and sealed with chemical indicators and batch barcodes.</p>
+                </div>
+                <div class="info-box zone-clean">
+                    <span class="zone-tag">Zone II — Sterilization</span>
+                    <h4>6. Sterilization (Autoclave / Plasma)</h4>
+                    <p>Validated steam (134°C / 121°C) or low-temperature H₂O₂ plasma cycles verified via Bowie-Dick, biological, and physical printouts.</p>
+                </div>
+                <div class="info-box zone-sterile">
+                    <span class="zone-tag">Zone III — Sterile Core</span>
+                    <h4>7. Sterile Store</h4>
+                    <p>Temperature- and humidity-controlled positive-pressure storage following First-In, First-Out (FIFO) and event-related sterility protocols.</p>
+                </div>
+                <div class="info-box zone-sterile">
+                    <span class="zone-tag">Zone III — Sterile Core</span>
+                    <h4>8. Issue & Delivery</h4>
+                    <p>Closed-cart dispatch of verified sterile packs to Operating Theatres and clinical departments with full barcode traceability.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="card">
+            <h3>Department Standards & Traceability Protocol</h3>
+            <ul class="clean-list">
+                <li><strong>100% Barcode Traceability:</strong> Every individual instrument, surgical set, sterilizer machine, and batch load is tracked electronically across all 8 stages.</li>
+                <li><strong>Automated Lifespan Protection:</strong> Instrument maximum cycle limits are locked at registration and automatically retire instruments upon reaching end-of-life.</li>
+                <li><strong>Quality Assurance:</strong> Daily Bowie-Dick air-removal tests, biological spore indicators, and Class 5/6 chemical integrators are logged per sterilizer load.</li>
+                <li><strong>Role-Based Accountability:</strong> Every scan, cycle start/completion, and inventory change is permanently recorded in the department Audit Log.</li>
+            </ul>
+        </section>
+
+        <section class="card">
+            <div class="section-header-row">
+                <h3 data-i18n="recent_activity">Recent Activity</h3>
+                <button type="button" class="btn-secondary" onclick="renderRecentActivity()">Refresh</button>
+            </div>
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead><tr><th>Time</th><th>User</th><th>Action</th><th>Module</th><th>Details</th></tr></thead>
+                    <tbody id="recent-activity-body"><tr><td colspan="5">Loading...</td></tr></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- Login Modal -->
+    <div id="login-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Staff & Admin Login</h3>
+                <button type="button" class="btn-close" onclick="closeLoginModal()">&times;</button>
+            </div>
+            <form onsubmit="loginUser(event)">
+                <div class="form-group">
+                    <label for="login-email">Email Address</label>
+                    <input type="email" id="login-email" placeholder="admin@cssd.local" required>
+                </div>
+                <div class="form-group" style="margin-top:0.85rem;">
+                    <label for="login-password">Password</label>
+                    <input type="password" id="login-password" placeholder="Enter password" required>
+                </div>
+                <p id="login-error" class="error-text"></p>
+                <button type="submit" class="btn-primary full-width" style="margin-top:0.75rem;">Sign In</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/i18n.js"></script>
+    <script src="js/home.js"></script>
+</body>
+</html>

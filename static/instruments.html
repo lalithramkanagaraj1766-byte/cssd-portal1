@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Instruments - CSSD System</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+</head>
+<body>
+
+    <header class="top-header">
+        <div class="header-left">
+            <span class="dept-logo">CSSD</span>
+            <h1 data-i18n="app_title">CSSD Sterile Management System</h1>
+        </div>
+        <div class="header-right">
+            <select id="lang-switcher" onchange="setLanguage(this.value)" aria-label="Language Switcher">
+                <option value="en">English</option>
+                <option value="ta">தமிழ் (Tamil)</option>
+                <option value="hi">हिन्दी (Hindi)</option>
+            </select>
+            <div id="header-auth-area"></div>
+        </div>
+    </header>
+
+    <nav class="main-nav">
+        <a href="index.html" data-i18n="nav_home">Home (CSSD Info)</a>
+        <a href="instruments.html" class="active" data-i18n="nav_instruments">Instruments</a>
+        <a href="processes.html" data-i18n="nav_processes">Processes</a>
+        <a href="sterilization.html" data-i18n="nav_sterilization">Sterilization (Zone II)</a>
+        <a href="store-issue.html" data-i18n="nav_store">Sterile Store &amp; Issue</a>
+        <a href="staff-reports.html" data-i18n="nav_staff">Staff &amp; Reports</a>
+        <a href="admin.html" class="admin-only" style="display:none;" data-i18n="nav_admin">Admin Panel</a>
+    </nav>
+
+    <main class="container">
+        <section class="card">
+            <div class="section-header-row">
+                <div>
+                    <h2 data-i18n="title_instruments">Instrument Registration &amp; Lifespan Tracking</h2>
+                    <p class="subtitle">Register each instrument with a barcode (and optional RFID tag). Lifespan limits retire instruments automatically.</p>
+                </div>
+                <div class="search-wrapper">
+                    <input type="text" id="inst-search-input" class="search-input" placeholder="Search barcode, name, type..." autocomplete="off">
+                    <div id="inst-search-dropdown" class="search-dropdown hidden"></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="card">
+            <h3>Register New Instrument</h3>
+            <form id="instrument-form" class="grid-form" onsubmit="registerInstrument(event)">
+                <div class="form-group">
+                    <label for="inst-barcode" data-i18n="scan_barcode">Scan or Type Instrument Barcode *</label>
+                    <div class="input-with-btn">
+                        <input type="text" id="inst-barcode" required placeholder="Scan or type barcode" autocomplete="off">
+                        <button type="button" class="btn-secondary" onclick="toggleInstCamera()" data-i18n="start_camera">Scan with Camera</button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="inst-name">Instrument Name *</label>
+                    <input type="text" id="inst-name" required placeholder="e.g. Mayo Scissors 6in">
+                </div>
+                <div class="form-group">
+                    <label for="inst-type">Type</label>
+                    <select id="inst-type"></select>
+                </div>
+                <div class="form-group">
+                    <label for="inst-set">Surgical Set</label>
+                    <select id="inst-set"></select>
+                </div>
+                <div class="form-group">
+                    <label for="inst-dept">Department</label>
+                    <select id="inst-dept"></select>
+                </div>
+                <div class="form-group">
+                    <label for="inst-max-lifespan">Max Lifespan (cycles)</label>
+                    <input type="number" id="inst-max-lifespan" value="100" min="1" required>
+                </div>
+                <div class="form-group">
+                    <label for="inst-rfid">RFID Tag (Optional)</label>
+                    <input type="text" id="inst-rfid" placeholder="Scan or enter RFID tag" autocomplete="off">
+                </div>
+                <div class="form-group form-actions">
+                    <button type="submit" class="btn-primary">Register Instrument</button>
+                </div>
+            </form>
+
+            <div id="inst-camera-container" class="scanner-camera-box hidden">
+                <div id="inst-qr-reader" style="width: 100%; max-width: 380px;"></div>
+                <button type="button" class="btn-danger" onclick="stopCameraScan()" data-i18n="stop_camera">Stop Camera</button>
+            </div>
+        </section>
+
+        <section class="card">
+            <h3>Instrument Master List</h3>
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr><th>Barcode</th><th>Name</th><th>Type</th><th>Set</th><th>Department</th><th>Lifespan (Used / Max)</th><th>Status — Stage</th><th>Actions</th></tr>
+                    </thead>
+                    <tbody id="instruments-table-body"><tr><td colspan="8">Loading instruments...</td></tr></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/i18n.js"></script>
+    <script src="js/search.js"></script>
+    <script src="js/scanner.js"></script>
+    <script src="js/instruments.js"></script>
+</body>
+</html>

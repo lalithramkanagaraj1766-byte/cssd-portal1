@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Staff Attendance &amp; Reports - CSSD System</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+
+    <!-- TOP NAVIGATION BAR -->
+    <header class="top-header">
+        <div class="header-left">
+            <span class="dept-logo">CSSD</span>
+            <h1 data-i18n="app_title">CSSD Sterile Management System</h1>
+        </div>
+        <div class="header-right">
+            <select id="lang-switcher" onchange="setLanguage(this.value)" aria-label="Language Switcher">
+                <option value="en">English</option>
+                <option value="ta">தமிழ் (Tamil)</option>
+                <option value="hi">हिन्दी (Hindi)</option>
+            </select>
+            <div id="header-auth-area"></div>
+        </div>
+    </header>
+
+    <!-- MAIN MODULE NAVIGATION -->
+    <nav class="main-nav">
+        <a href="index.html" data-i18n="nav_home">Home (CSSD Info)</a>
+        <a href="instruments.html" data-i18n="nav_instruments">Instruments</a>
+        <a href="processes.html" data-i18n="nav_processes">Processes</a>
+        <a href="sterilization.html" data-i18n="nav_sterilization">Sterilization (Zone II)</a>
+        <a href="store-issue.html" data-i18n="nav_store">Sterile Store &amp; Issue</a>
+        <a href="staff-reports.html" class="active" data-i18n="nav_staff">Staff &amp; Reports</a>
+        <a href="admin.html" class="admin-only" style="display:none;" data-i18n="nav_admin">Admin Panel</a>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <main class="container">
+
+        <!-- TOP HEADER & LIVE SEARCH -->
+        <section class="card">
+            <div class="section-header-row">
+                <div>
+                    <h2 data-i18n="title_staff">Staff Attendance, Working Hours &amp; Department Reports</h2>
+                    <p class="subtitle">Record shift attendance, review staff working hours and productivity, and import/export CSV or Excel files.</p>
+                </div>
+                <div class="search-wrapper">
+                    <input type="text" id="staff-live-search" class="search-input" placeholder="Search staff, batches, instruments..." autocomplete="off">
+                    <div id="staff-search-dropdown" class="search-dropdown hidden"></div>
+                </div>
+            </div>
+
+            <div class="tab-bar">
+                <button class="tab-btn active" onclick="switchReportTab('tab-attendance', this)">1. Staff Attendance &amp; Hours</button>
+                <button class="tab-btn" onclick="switchReportTab('tab-work-reports', this)">2. Staff &amp; CSSD Reports</button>
+                <button class="tab-btn" onclick="switchReportTab('tab-import-export', this)">3. CSV / Excel Import &amp; Export</button>
+            </div>
+        </section>
+
+        <!-- TAB 1: STAFF ATTENDANCE & WORKING HOURS -->
+        <section id="tab-attendance" class="card report-tab-panel">
+            <div class="section-header-row">
+                <div>
+                    <h3>Shift Attendance &amp; Working Hours</h3>
+                    <p class="subtitle">Manual clock-in/out for current staff (RFID scanner ready).</p>
+                </div>
+                <div class="attendance-actions">
+                    <button type="button" class="btn-primary" onclick="clockInStaff()">Clock In Now</button>
+                    <button type="button" class="btn-secondary" onclick="clockOutStaff()">Clock Out Now</button>
+                </div>
+            </div>
+
+            <!-- RFID Quick Input (Future-Ready) -->
+            <form id="rfid-attendance-form" class="grid-form" onsubmit="handleRfidScan(event)">
+                <div class="form-group">
+                    <label for="rfid-scan-input">RFID Card Scan (Optional / Future Hardware)</label>
+                    <div class="input-with-btn">
+                        <input type="text" id="rfid-scan-input" placeholder="Tap RFID badge or enter Tag ID + Enter" autocomplete="off">
+                        <button type="submit" class="btn-secondary">Log RFID</button>
+                    </div>
+                </div>
+            </form>
+
+            <div id="attendance-feedback" class="feedback-banner hidden"></div>
+
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Staff Name</th>
+                            <th>Clock In</th>
+                            <th>Clock Out</th>
+                            <th>Total Hours</th>
+                            <th>Method</th>
+                        </tr>
+                    </thead>
+                    <tbody id="attendance-table-body">
+                        <tr><td colspan="6">Loading attendance records...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- TAB 2: STAFF & CSSD WORKING REPORTS -->
+        <section id="tab-work-reports" class="card report-tab-panel hidden">
+            <div class="section-header-row">
+                <div>
+                    <h3>Staff Activity &amp; CSSD Process Report</h3>
+                    <p class="subtitle">Filter completed reprocessing and sterilization logs by date range or staff member.</p>
+                </div>
+            </div>
+
+            <form id="report-filter-form" class="grid-form" onsubmit="generateWorkReport(event)">
+                <div class="form-group">
+                    <label for="report-start-date">From Date</label>
+                    <input type="date" id="report-start-date" required>
+                </div>
+                <div class="form-group">
+                    <label for="report-end-date">To Date</label>
+                    <input type="date" id="report-end-date" required>
+                </div>
+                <div class="form-group">
+                    <label for="report-staff-filter">Staff Member</label>
+                    <select id="report-staff-filter">
+                        <option value="ALL">All Staff Members</option>
+                    </select>
+                </div>
+                <div class="form-group form-actions">
+                    <button type="submit" class="btn-primary">Generate Report</button>
+                </div>
+            </form>
+
+            <!-- Staff Summary Breakdown -->
+            <h4>Staff Workload Summary</h4>
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Staff Name</th>
+                            <th>Total Scans / Processes</th>
+                            <th>Sterilization Cycles Run</th>
+                            <th>Total Shift Hours Logged</th>
+                        </tr>
+                    </thead>
+                    <tbody id="staff-summary-body">
+                        <tr><td colspan="4">Select dates and click Generate Report.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Detailed Process Logs -->
+            <h4 style="margin-top: 1.5rem;">Detailed Process &amp; Sterilization Log</h4>
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Date &amp; Time</th>
+                            <th>Batch #</th>
+                            <th>Instrument Barcode</th>
+                            <th>Stage</th>
+                            <th>Cycle / Dept Details</th>
+                            <th>Performed By</th>
+                        </tr>
+                    </thead>
+                    <tbody id="report-details-body">
+                        <tr><td colspan="6">No report loaded yet.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- TAB 3: CSV / EXCEL IMPORT & EXPORT -->
+        <section id="tab-import-export" class="card report-tab-panel hidden">
+            <h3>Import &amp; Export Data (CSV / Excel)</h3>
+            <p class="subtitle">Download clean Excel/CSV reports or bulk-import new instruments from a spreadsheet.</p>
+
+            <!-- EXPORT SECTION -->
+            <div class="info-grid" style="margin-bottom: 2rem;">
+                <div class="info-box">
+                    <h4>Export Instruments Master</h4>
+                    <p>Includes barcode, name, type, current uses, max lifespan, stage, and status.</p>
+                    <div class="btn-row">
+                        <button type="button" class="btn-primary" onclick="exportData('instruments', 'xlsx')">Download Excel (.xlsx)</button>
+                        <button type="button" class="btn-secondary" onclick="exportData('instruments', 'csv')">Download CSV</button>
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <h4>Export Process &amp; Sterilization Logs</h4>
+                    <p>Full traceability log across all 8 stages including batch numbers and cycle data.</p>
+                    <div class="btn-row">
+                        <button type="button" class="btn-primary" onclick="exportData('process_logs', 'xlsx')">Download Excel (.xlsx)</button>
+                        <button type="button" class="btn-secondary" onclick="exportData('process_logs', 'csv')">Download CSV</button>
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <h4>Export Staff Attendance &amp; Hours</h4>
+                    <p>Shift clock-in, clock-out, and total calculated working hours.</p>
+                    <div class="btn-row">
+                        <button type="button" class="btn-primary" onclick="exportData('staff_attendance', 'xlsx')">Download Excel (.xlsx)</button>
+                        <button type="button" class="btn-secondary" onclick="exportData('staff_attendance', 'csv')">Download CSV</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- IMPORT SECTION -->
+            <div class="scanner-box">
+                <h4>Bulk Import Instruments (CSV or Excel .xlsx)</h4>
+                <p class="subtitle">
+                    Required columns: <code>barcode</code>, <code>name</code>, <code>max_lifespan</code> (optional: <code>current_stage</code>).
+                    <button type="button" class="btn-link" onclick="downloadImportTemplate()">Download Sample Template (.xlsx)</button>
+                </p>
+
+                <div class="grid-form">
+                    <div class="form-group">
+                        <label for="import-file-input">Select CSV or Excel File</label>
+                        <input type="file" id="import-file-input" accept=".csv, .xlsx, .xls">
+                    </div>
+                    <div class="form-group form-actions">
+                        <button type="button" class="btn-primary" onclick="importInstrumentsFile()">Upload &amp; Import Instruments</button>
+                    </div>
+                </div>
+                <div id="import-feedback" class="feedback-banner hidden"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- SCRIPTS -->
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/i18n.js"></script>
+    <script src="js/search.js"></script>
+    <script src="js/staff-reports.js"></script>
+</body>
+</html>

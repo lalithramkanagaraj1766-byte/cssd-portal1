@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sterilization (Zone II) - CSSD System</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+</head>
+<body>
+
+    <!-- TOP NAVIGATION BAR -->
+    <header class="top-header">
+        <div class="header-left">
+            <span class="dept-logo">CSSD</span>
+            <h1 data-i18n="app_title">CSSD Sterile Management System</h1>
+        </div>
+        <div class="header-right">
+            <select id="lang-switcher" onchange="setLanguage(this.value)" aria-label="Language Switcher">
+                <option value="en">English</option>
+                <option value="ta">தமிழ் (Tamil)</option>
+                <option value="hi">हिन्दी (Hindi)</option>
+            </select>
+            <div id="header-auth-area"></div>
+        </div>
+    </header>
+
+    <!-- MAIN MODULE NAVIGATION -->
+    <nav class="main-nav">
+        <a href="index.html" data-i18n="nav_home">Home (CSSD Info)</a>
+        <a href="instruments.html" data-i18n="nav_instruments">Instruments</a>
+        <a href="processes.html" data-i18n="nav_processes">Processes</a>
+        <a href="sterilization.html" class="active" data-i18n="nav_sterilization">Sterilization (Zone II)</a>
+        <a href="store-issue.html" data-i18n="nav_store">Sterile Store &amp; Issue</a>
+        <a href="staff-reports.html" data-i18n="nav_staff">Staff &amp; Reports</a>
+        <a href="admin.html" class="admin-only" style="display:none;" data-i18n="nav_admin">Admin Panel</a>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <main class="container">
+
+        <!-- STAGE DESCRIPTION & LIVE SEARCH -->
+        <section class="card">
+            <div class="section-header-row">
+                <div>
+                    <h2 data-i18n="title_steril">Stage 6: Sterilization (Zone II)</h2>
+                    <p class="subtitle">
+                        Validated terminal sterilization of packed instruments using Steam Autoclaves or Low-Temperature Plasma Sterilizers. Scan the packed instrument, select or scan the sterilizer machine, and press <strong>Start Cycle</strong>.
+                    </p>
+                </div>
+                <div class="search-wrapper">
+                    <input type="text" id="steril-live-search" class="search-input" placeholder="Search machines, batches, instruments..." autocomplete="off">
+                    <div id="steril-search-dropdown" class="search-dropdown hidden"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SIMPLE 4-FIELD STERILIZATION LOADER -->
+        <section class="card">
+            <h3>Load &amp; Start Sterilization Cycle</h3>
+
+            <form id="sterilization-form" class="grid-form">
+                <!-- FIELD 1: INSTRUMENT BARCODE -->
+                <div class="form-group">
+                    <label for="steril-inst-barcode">1. Scan Packed Instrument Barcode *</label>
+                    <div class="input-with-btn">
+                        <input type="text" id="steril-inst-barcode" required placeholder="Scan instrument with USB gun or type" autofocus autocomplete="off">
+                        <button type="button" class="btn-secondary" onclick="openSterilCamera('steril-inst-barcode')">Camera</button>
+                    </div>
+                </div>
+
+                <!-- FIELD 2: MACHINE SELECTOR / BARCODE SCANNER -->
+                <div class="form-group">
+                    <label for="steril-machine-select">2. Select or Scan Sterilizer Machine *</label>
+                    <div class="input-with-btn">
+                        <select id="steril-machine-select" required onchange="onMachineSelected()">
+                            <option value="">-- Choose Sterilizer Machine --</option>
+                        </select>
+                        <button type="button" class="btn-secondary" onclick="openSterilCamera('machine-scan')">Scan Machine</button>
+                    </div>
+                </div>
+
+                <!-- OPTIONAL: STERILIZATION METHOD (populated from STERILIZATION_METHODS) -->
+                <div class="form-group">
+                    <label for="steril-method">Sterilization Method (Type)</label>
+                    <select id="steril-method" onchange="onMethodSelected()"><option value="">-- Select Method (optional) --</option></select>
+                </div>
+
+                <!-- FIELD 3: AUTO-FILLED CYCLE DETAILS -->
+                <div class="form-group">
+                    <label for="steril-cycle-details">3. Cycle Parameters (Auto-Filled)</label>
+                    <input type="text" id="steril-cycle-details" required placeholder="Auto-fills from machine (e.g. Standard 134°C • 45 mins)">
+                </div>
+
+                <!-- FIELD 4: BATCH / LOAD NUMBER -->
+                <div class="form-group">
+                    <label for="steril-batch">4. Load / Batch Number *</label>
+                    <input type="text" id="steril-batch" required placeholder="Auto-generated load ID">
+                </div>
+
+                <div class="form-group form-actions">
+                    <button type="submit" class="btn-primary btn-large">Start Sterilization Cycle</button>
+                </div>
+            </form>
+
+            <!-- Reusable Inline Camera Container (Works for BOTH Instrument & Machine Barcodes) -->
+            <div id="steril-camera-container" class="scanner-camera-box hidden">
+                <p id="steril-camera-label" class="subtitle">Point camera at barcode...</p>
+                <div id="steril-qr-reader" style="width: 100%; max-width: 380px;"></div>
+                <button type="button" class="btn-danger" onclick="stopSterilCamera()" data-i18n="stop_camera">Stop Camera</button>
+            </div>
+
+            <div id="steril-feedback" class="feedback-banner hidden"></div>
+        </section>
+
+        <!-- ACTIVE CYCLES (WITH ONE-CLICK COMPLETE BUTTON) -->
+        <section class="card">
+            <div class="section-header-row">
+                <div>
+                    <h3>Active &amp; Recent Sterilization Loads</h3>
+                    <p class="subtitle">Click <strong>Complete Cycle</strong> once the sterilizer finishes—items immediately move to the Sterile Store &amp; Issue screen.</p>
+                </div>
+                <button type="button" class="btn-secondary" onclick="loadSterilizationLoads()">Refresh Loads</button>
+            </div>
+
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Load / Batch #</th>
+                            <th>Instrument Barcode</th>
+                            <th>Machine</th>
+                            <th>Cycle Details</th>
+                            <th>Started At</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="sterilization-table-body">
+                        <tr><td colspan="7">Loading sterilization loads...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- SCRIPTS -->
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/i18n.js"></script>
+    <script src="js/search.js"></script>
+    <script src="js/scanner.js"></script>
+    <script src="js/sterilization.js"></script>
+</body>
+</html>
