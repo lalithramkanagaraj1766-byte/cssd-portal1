@@ -1,7 +1,9 @@
 import streamlit as st
+import streamlit.components.v1 as components
 st.set_page_config(page_title="CSSD System", layout="wide")
 st.markdown(
-    '<iframe src="app/static/index.html" '
-    'style="width:100%;height:92vh;border:0"></iframe>',
+    "<style>header,footer{visibility:hidden;}"
+    ".block-container{padding:0;}</style>",
     unsafe_allow_html=True,
 )
+components.iframe("app/static/index.html", height=900, scrolling=True)
